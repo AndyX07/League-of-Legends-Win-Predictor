@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.env
+.env.*
+!.env.example
+data/
+docs/
+models/
+reports/
+overlay-ui/node_modules/
+# the built overlay UI; recreate it with `npm run build` in overlay-ui/
+lolpred/web/dist/

@@ -1,0 +1,5 @@
+# Normalise line endings in the repository; check out with the platform's own.
+* text=auto
+# Windows batch files only run reliably with CRLF line endings.
+*.cmd text eol=crlf
+*.png binary

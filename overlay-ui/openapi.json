@@ -1,0 +1,831 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "LoL win-probability overlay",
+    "description": "Live and replayed win-probability graphs for League of Legends games.",
+    "version": "1.0"
+  },
+  "paths": {
+    "/api/state": {
+      "get": {
+        "summary": "Get State",
+        "operationId": "get_state_api_state_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphState"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/live": {
+      "post": {
+        "summary": "Follow Live",
+        "operationId": "follow_live_api_live_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphState"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/replay": {
+      "post": {
+        "summary": "Replay",
+        "operationId": "replay_api_replay_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplayRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphState"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/playback": {
+      "post": {
+        "summary": "Control Playback",
+        "operationId": "control_playback_api_playback_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaybackCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphState"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/games": {
+      "get": {
+        "summary": "List Games",
+        "operationId": "list_games_api_games_get",
+        "parameters": [
+          {
+            "name": "split",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "test",
+                "all"
+              ],
+              "type": "string",
+              "default": "test",
+              "title": "Split"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "newest",
+                "comeback",
+                "longest"
+              ],
+              "type": "string",
+              "default": "newest",
+              "title": "Sort"
+            }
+          },
+          {
+            "name": "champion",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 30
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Champion"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 30,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameList"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/player-games": {
+      "get": {
+        "summary": "Player Games",
+        "operationId": "player_games_api_player_games_get",
+        "parameters": [
+          {
+            "name": "riot_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 40,
+              "pattern": "^[^#]+#[^#]+$",
+              "title": "Riot Id"
+            }
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 20,
+              "minimum": 1,
+              "default": 10,
+              "title": "Count"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayerGames"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Champion": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon",
+            "description": "square portrait from Data Dragon; null when offline"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "icon"
+        ],
+        "title": "Champion"
+      },
+      "GameEvent": {
+        "properties": {
+          "t": {
+            "type": "number",
+            "title": "T",
+            "description": "game time in seconds"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "dragon",
+              "elder",
+              "baron",
+              "herald",
+              "grub",
+              "tower",
+              "inhib"
+            ],
+            "title": "Kind"
+          },
+          "team": {
+            "type": "string",
+            "enum": [
+              "blue",
+              "red"
+            ],
+            "title": "Team"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail",
+            "description": "dragon element (\"fire\", \"hextech\", ...); empty otherwise",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "t",
+          "kind",
+          "team"
+        ],
+        "title": "GameEvent"
+      },
+      "GameList": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "games": {
+            "items": {
+              "$ref": "#/components/schemas/GameSummary"
+            },
+            "type": "array",
+            "title": "Games"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "games"
+        ],
+        "title": "GameList"
+      },
+      "GameSummary": {
+        "properties": {
+          "match_id": {
+            "type": "string",
+            "title": "Match Id"
+          },
+          "played_at": {
+            "type": "integer",
+            "title": "Played At",
+            "description": "game start, milliseconds since 1970"
+          },
+          "duration_s": {
+            "type": "integer",
+            "title": "Duration S"
+          },
+          "patch": {
+            "type": "string",
+            "title": "Patch"
+          },
+          "winner": {
+            "type": "string",
+            "enum": [
+              "blue",
+              "red"
+            ],
+            "title": "Winner"
+          },
+          "blue": {
+            "items": {
+              "$ref": "#/components/schemas/Champion"
+            },
+            "type": "array",
+            "title": "Blue",
+            "description": "top, jungle, mid, bot, support"
+          },
+          "red": {
+            "items": {
+              "$ref": "#/components/schemas/Champion"
+            },
+            "type": "array",
+            "title": "Red"
+          },
+          "in_dataset": {
+            "type": "boolean",
+            "title": "In Dataset"
+          },
+          "in_training": {
+            "type": "boolean",
+            "title": "In Training",
+            "description": "the models were trained on this game, so its graph looks more certain than it should"
+          },
+          "comeback_gold": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comeback Gold",
+            "description": "the winner's biggest gold deficit; null if unknown"
+          },
+          "you": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/You"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "match_id",
+          "played_at",
+          "duration_s",
+          "patch",
+          "winner",
+          "blue",
+          "red",
+          "in_dataset",
+          "in_training",
+          "comeback_gold"
+        ],
+        "title": "GameSummary"
+      },
+      "GraphState": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "replay"
+            ],
+            "title": "Mode"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "waiting",
+              "live",
+              "replay",
+              "ended"
+            ],
+            "title": "Status"
+          },
+          "clock": {
+            "type": "number",
+            "title": "Clock",
+            "description": "game time shown, in seconds"
+          },
+          "points": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "type": "array",
+            "title": "Points",
+            "description": "[game time in seconds, probability that blue wins]"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/GameEvent"
+            },
+            "type": "array",
+            "title": "Events"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "match_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Match Id"
+          },
+          "my_team": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "blue",
+                  "red"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "My Team"
+          },
+          "p_draft": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Draft",
+            "description": "the draft model's prediction before the game"
+          },
+          "winner": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "blue",
+                  "red"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Winner"
+          },
+          "playback": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Playback"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "replays only; points and events cover the whole game"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "status",
+          "clock",
+          "points",
+          "events"
+        ],
+        "title": "GraphState"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Playback": {
+        "properties": {
+          "playing": {
+            "type": "boolean",
+            "title": "Playing"
+          },
+          "speed": {
+            "type": "number",
+            "title": "Speed",
+            "description": "game seconds per real second"
+          },
+          "position": {
+            "type": "number",
+            "title": "Position",
+            "description": "game time at anchor_ms, in seconds"
+          },
+          "anchor_ms": {
+            "type": "number",
+            "title": "Anchor Ms",
+            "description": "when position was measured, in milliseconds since 1970"
+          },
+          "duration": {
+            "type": "number",
+            "title": "Duration",
+            "description": "length of the replay, in seconds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "playing",
+          "speed",
+          "position",
+          "anchor_ms",
+          "duration"
+        ],
+        "title": "Playback",
+        "description": "Where a replay is. The current position is\nposition + (now_ms - anchor_ms) / 1000 \u00d7 speed while playing, and just position when paused."
+      },
+      "PlaybackCommand": {
+        "properties": {
+          "play": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Play",
+            "description": "true plays (from the start if at the end), false pauses"
+          },
+          "speed": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 600.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speed",
+            "description": "game seconds per real second"
+          },
+          "seek": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seek",
+            "description": "jump to this game time, in seconds"
+          }
+        },
+        "type": "object",
+        "title": "PlaybackCommand",
+        "description": "Any combination; fields left out stay as they are."
+      },
+      "PlayerGames": {
+        "properties": {
+          "riot_id": {
+            "type": "string",
+            "title": "Riot Id"
+          },
+          "puuid": {
+            "type": "string",
+            "title": "Puuid"
+          },
+          "games": {
+            "items": {
+              "$ref": "#/components/schemas/GameSummary"
+            },
+            "type": "array",
+            "title": "Games"
+          }
+        },
+        "type": "object",
+        "required": [
+          "riot_id",
+          "puuid",
+          "games"
+        ],
+        "title": "PlayerGames"
+      },
+      "ReplayRequest": {
+        "properties": {
+          "match_id": {
+            "type": "string",
+            "pattern": "^[A-Z0-9]+_\\d+$",
+            "title": "Match Id",
+            "examples": [
+              "NA1_5663972693"
+            ]
+          },
+          "speed": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 600.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speed",
+            "description": "play from the start at this speed (30 = 30x); null shows the whole game"
+          },
+          "puuid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Puuid",
+            "description": "highlights this player's side"
+          }
+        },
+        "type": "object",
+        "required": [
+          "match_id"
+        ],
+        "title": "ReplayRequest"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "You": {
+        "properties": {
+          "side": {
+            "type": "string",
+            "enum": [
+              "blue",
+              "red"
+            ],
+            "title": "Side"
+          },
+          "champion": {
+            "$ref": "#/components/schemas/Champion"
+          },
+          "win": {
+            "type": "boolean",
+            "title": "Win"
+          }
+        },
+        "type": "object",
+        "required": [
+          "side",
+          "champion",
+          "win"
+        ],
+        "title": "You"
+      }
+    }
+  }
+}
