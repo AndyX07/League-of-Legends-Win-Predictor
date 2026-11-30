@@ -8,7 +8,11 @@ happen, or replay any finished game.
 
 *The games page. You can pick any game from the dataset or search up any player's games to replay. For a live game, the graph will automatically start updating during your game.*
 
-[Watch a replay playing (video, 6 MB)](screenshots/replay-video.mp4)
+
+
+https://github.com/user-attachments/assets/007d7e13-7c84-46b8-8189-996bdc89c193
+
+
 
 *A replay of one of my recent games. I lost :(*
 
